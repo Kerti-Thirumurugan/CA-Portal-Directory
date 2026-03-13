@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Kerti's Professional Links</title>
+
+<style>
+
+body{
+    font-family: Arial;
+    background:#f4f6f9;
+    margin:0;
+    padding:40px;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    background:white;
+    padding:30px;
+    border-radius:8px;
+    box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+input{
+    padding:10px;
+    margin:5px;
+    border:1px solid #ccc;
+    border-radius:5px;
+}
+
+#name, #url{
+    width:35%;
+}
+
+#search{
+    width:95%;
+    margin-bottom:15px;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    background:#2c7be5;
+    color:white;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1a5fd0;
+}
+
+ul{
+    list-style:none;
+    padding:0;
+    margin-top:20px;
+}
+
+li{
+    background:#fafafa;
+    margin-bottom:10px;
+    padding:12px;
+    border-radius:5px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+a{
+    text-decoration:none;
+    color:#2c7be5;
+    font-weight:bold;
+}
+
+.actions button{
+    margin-left:5px;
+    padding:6px 10px;
+    font-size:12px;
+}
+
+.edit{
+    background:#f0ad4e;
+}
+
+.delete{
+    background:#d9534f;
+}
+
+.footer{
+    text-align:center;
+    margin-top:30px;
+    color:#666;
+    font-size:14px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Professional Website Links</h2>
+
+<input type="text" id="search" placeholder="Search websites..." onkeyup="searchSites()">
+
+<br>
+
+<input type="text" id="name" placeholder="Website Name">
+<input type="text" id="url" placeholder="Website URL">
+
+<button onclick="addSite()">Add</button>
+
+<ul id="siteList"></ul>
+
+<div class="footer">
+Created By <strong>Kerti</strong>
+</div>
+
+</div>
+
+<script>
+
+let sites = JSON.parse(localStorage.getItem("sites")) || [];
+
+function displaySites(filteredSites = sites){
+
+    const list = document.getElementById("siteList");
+    list.innerHTML="";
+
+    filteredSites.forEach((site,index)=>{
+
+        list.innerHTML += `
+        <li>
+            <a href="${site.url}" target="_blank">${site.name}</a>
+
+            <div class="actions">
+                <button class="edit" onclick="editSite(${index})">Edit</button>
+                <button class="delete" onclick="deleteSite(${index})">Delete</button>
+            </div>
+        </li>
+        `;
+
+    });
+
+}
+
+function addSite(){
+
+    let name=document.getElementById("name").value;
+    let url=document.getElementById("url").value;
+
+    if(name=="" || url==""){
+        alert("Enter both fields");
+        return;
+    }
+
+    if(!url.startsWith("http")){
+        url="https://"+url;
+    }
+
+    sites.push({name,url});
+
+    localStorage.setItem("sites",JSON.stringify(sites));
+
+    document.getElementById("name").value="";
+    document.getElementById("url").value="";
+
+    displaySites();
+}
+
+function deleteSite(index){
+
+    sites.splice(index,1);
+
+    localStorage.setItem("sites",JSON.stringify(sites));
+
+    displaySites();
+}
+
+function editSite(index){
+
+    let newName = prompt("Edit Website Name", sites[index].name);
+    let newUrl = prompt("Edit Website URL", sites[index].url);
+
+    if(newName && newUrl){
+
+        sites[index].name = newName;
+        sites[index].url = newUrl;
+
+        localStorage.setItem("sites",JSON.stringify(sites));
+
+        displaySites();
+    }
+}
+
+function searchSites(){
+
+    let searchText=document.getElementById("search").value.toLowerCase();
+
+    let filteredSites = sites.filter(site =>
+        site.name.toLowerCase().includes(searchText) ||
+        site.url.toLowerCase().includes(searchText)
+    );
+
+    displaySites(filteredSites);
+}
+
+displaySites();
+
+</script>
+
+</body>
+</html>
